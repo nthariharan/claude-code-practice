@@ -1,0 +1,23 @@
+# Secrets / environment
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Dependencies / logs
+node_modules/
+*.log

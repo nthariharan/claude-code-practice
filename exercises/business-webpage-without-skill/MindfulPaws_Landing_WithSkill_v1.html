@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindful Paws — Where grooming meets calm</title>
+<meta name="description" content="Mindful Paws is a calm, low-stress grooming salon for dogs, cats and small pets. Get a price estimate and book a slot online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  Design plan (frontend-design skill)
+  Colour:  Lilac mist #F3EFF8 (page) · Plum ink #2E2440 (text) · Sage #CFE3D4 · Powder blue #D7E6F2 · Petal #F7DCE1 · Deep lavender #5E4E91 (action)
+  Type:    Young Serif for headings (soft, rounded serif = calm, friendly) · Figtree for body and UI
+  Layout:  Left-aligned. The hero *is* the booking quiz – name + tagline on the left, the quiz card on the right,
+           so the page's main job (get a price, then book) is the first thing people do.
+  Bold move: the quiz's "breathing" ring – one slow pulse around the estimate when it appears. Everything else stays quiet.
+  Revision vs. default: dropped a cream/terracotta palette and generic stat-hero; dropped ALL-CAPS eyebrows; numbered markers only on the quiz, which really is a sequence.
+*/
+:root{
+  --bg:#F3EFF8; --surface:#FFFFFF; --ink:#2E2440; --ink-soft:#5A5070;
+  --sage:#CFE3D4; --sage-deep:#3F6B4E; --blue:#D7E6F2; --petal:#F7DCE1;
+  --action:#5E4E91; --action-hover:#4B3D7A; --on-action:#FFFFFF;
+  --line:#DDD4EA; --focus:#2E7D9A; --error:#A3263B;
+  --r-lg:28px; --r-md:16px; --r-sm:10px;
+  --gutter:clamp(16px,5vw,64px);
+  --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--action)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(2.6rem,7vw,4.75rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,4vw,2.75rem)}
+h3{font-size:1.35rem}
+p{margin:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:10}
+.skip:focus{left:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 1rem/1 var(--sans);padding:15px 26px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;background:var(--action);color:var(--on-action);transition:background .2s}
+.btn:hover{background:var(--action-hover)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover{background:#fff}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:22px;padding-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.3rem;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.nav{display:flex;gap:28px}
+.nav a{color:var(--ink-soft);text-decoration:none;font-weight:500}
+.nav a:hover{color:var(--ink)}
+@media (max-width:720px){.nav{display:none}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(24px,5vw,64px);padding-bottom:clamp(56px,8vw,112px)}
+.hero-copy{position:relative}
+.hero-copy .lede{font-size:clamp(1.2rem,2.2vw,1.5rem);color:var(--ink-soft);margin-top:18px;font-family:var(--serif)}
+.hero-copy .intro{max-width:44ch;margin-top:22px;color:var(--ink-soft)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.promises{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.promises li{background:var(--surface);border-radius:999px;padding:8px 16px;font-size:.95rem;color:var(--ink-soft)}
+.promises li:nth-child(1){background:var(--sage)} .promises li:nth-child(2){background:var(--blue)} .promises li:nth-child(3){background:var(--petal)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:var(--r-lg);padding:clamp(22px,3.5vw,36px);position:relative}
+.quiz h2{font-size:1.6rem}
+.quiz-sub{color:var(--ink-soft);margin-top:6px;font-size:.98rem}
+.steps{display:flex;gap:6px;margin:22px 0 24px;padding:0;list-style:none}
+.steps li{flex:1;height:6px;border-radius:6px;background:var(--line);transition:background .3s}
+.steps li.done{background:var(--action)}
+.q-step{border:0;margin:0;padding:0;min-width:0}
+.q-step[hidden]{display:none}
+.q-step legend{font-family:var(--serif);font-size:1.25rem;margin-bottom:14px;padding:0}
+.q-step legend span{color:var(--ink-soft);font-family:var(--sans);font-size:.9rem;display:block;margin-bottom:4px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:420px){.choices{grid-template-columns:1fr}}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 14px;border-radius:var(--r-md);background:var(--bg);cursor:pointer;height:100%;border:2px solid transparent;transition:border-color .2s,background .2s}
+.choice label b{font-weight:600}
+.choice label small{color:var(--ink-soft);font-size:.85rem;line-height:1.35}
+.choice label .ico{font-size:1.5rem;line-height:1}
+.choice input:hover + label{border-color:var(--line)}
+.choice input:checked + label{border-color:var(--action);background:#EEE8F8}
+.choice input:focus-visible + label{outline:3px solid var(--focus);outline-offset:2px}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+.linkbtn{background:none;border:0;color:var(--ink-soft);font:500 1rem var(--sans);cursor:pointer;padding:10px 4px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn[disabled]{visibility:hidden}
+.result{text-align:left}
+.estimate{display:flex;align-items:center;gap:20px;margin:6px 0 18px}
+.ring{width:118px;height:118px;flex:none;border-radius:50%;background:var(--sage);display:grid;place-items:center;text-align:center;position:relative}
+.ring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--sage);opacity:0}
+.result.show .ring::after{animation:breathe 4s ease-in-out 2}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:0}50%{transform:scale(1.12);opacity:1}}
+.ring strong{font-family:var(--serif);font-size:1.55rem;font-weight:400;display:block;line-height:1.1}
+.ring small{font-size:.78rem;color:var(--sage-deep)}
+.summary{color:var(--ink-soft);font-size:.98rem}
+.summary b{color:var(--ink);font-weight:600}
+.fine{font-size:.86rem;color:var(--ink-soft);margin-top:14px}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Sections */
+section{scroll-margin-top:16px}
+.band{padding:clamp(64px,9vw,120px) 0}
+.band-head{max-width:60ch;margin-bottom:40px}
+.band-head p{color:var(--ink-soft);margin-top:12px}
+
+/* Services – menu-style list, not cards */
+.services{background:var(--surface)}
+.menu{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+@media (max-width:820px){.menu{grid-template-columns:1fr}}
+.menu li{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:26px 0;border-top:1px solid var(--line)}
+.menu h3{grid-column:1}
+.menu .price{grid-column:2;grid-row:1;font-family:var(--serif);font-size:1.35rem;white-space:nowrap}
+.menu .price small{font-family:var(--sans);font-size:.85rem;color:var(--ink-soft)}
+.menu p{grid-column:1 / -1;color:var(--ink-soft);max-width:52ch}
+.menu .meta{grid-column:1 / -1;font-size:.9rem;color:var(--sage-deep);font-weight:500}
+.menu-note{margin-top:28px;color:var(--ink-soft);font-size:.95rem}
+
+/* Gallery */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
+.gallery figure{margin:0;position:relative;border-radius:var(--r-md);overflow:hidden;background:var(--petal)}
+.gallery figure:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gallery figure:nth-child(4){grid-row:span 2}
+.gallery figure:nth-child(2n){background:var(--blue)}
+.gallery figure:nth-child(3n){background:var(--sage)}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.gallery figcaption{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(255,255,255,.92);color:var(--ink);padding:7px 12px;border-radius:999px;font-size:.86rem;width:max-content;max-width:calc(100% - 20px)}
+.gallery .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-soft);font-size:.95rem;text-align:center;padding:16px}
+.gallery .ph svg{margin:0 auto 8px}
+@media (max-width:900px){.gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px}.gallery figure:nth-child(4){grid-row:span 1}}
+@media (max-width:480px){.gallery{grid-template-columns:1fr;grid-auto-rows:240px}.gallery figure:nth-child(1){grid-column:auto;grid-row:auto}}
+.credit{font-size:.82rem;color:var(--ink-soft);margin-top:18px}
+
+/* Booking */
+.booking{background:var(--blue)}
+.book-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,80px);align-items:start}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}}
+.book-aside p{color:var(--ink-soft);margin-top:14px;max-width:40ch}
+.book-aside dl{margin:28px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:.98rem}
+.book-aside dt{font-weight:600}
+.book-aside dd{margin:0;color:var(--ink-soft)}
+form.book{background:var(--surface);border-radius:var(--r-lg);padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+@media (max-width:560px){form.book{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1 / -1}
+.field label{font-weight:600;font-size:.95rem}
+.field label .opt{font-weight:400;color:var(--ink-soft)}
+.field input,.field select,.field textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:var(--r-sm);padding:12px 14px;width:100%;min-height:48px}
+.field textarea{min-height:90px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--line)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--focus);background:#fff}
+.field .err{color:var(--error);font-size:.86rem;min-height:1.1em}
+.field.invalid input{border-color:var(--error)}
+.form-foot{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}
+.form-foot p{font-size:.88rem;color:var(--ink-soft);max-width:36ch}
+.confirm{grid-column:1 / -1;background:var(--sage);border-radius:var(--r-md);padding:18px 20px}
+.confirm[hidden]{display:none}
+.confirm h3{font-size:1.2rem;margin-bottom:4px}
+
+/* Footer */
+footer{padding:40px 0 48px;color:var(--ink-soft);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <a class="brand" href="#top" aria-label="Mindful Paws home">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#CFE3D4"/><ellipse cx="32" cy="40" rx="11" ry="9" fill="#5E4E91"/><circle cx="19" cy="27" r="5" fill="#5E4E91"/><circle cx="27" cy="19" r="5" fill="#5E4E91"/><circle cx="37" cy="19" r="5" fill="#5E4E91"/><circle cx="45" cy="27" r="5" fill="#5E4E91"/></svg>
+    Mindful Paws
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#services">Services</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#book">Book a visit</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO + QUIZ -->
+  <div class="wrap hero" id="top">
+    <div class="hero-copy">
+      <h1>Mindful Paws</h1>
+      <p class="lede">Where grooming meets calm</p>
+      <p class="intro">One pet at a time, no cages, and as many breaks as your pet needs. Find out what a visit costs in three taps, then pick a day that suits you.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#book">Book a visit</a>
+        <a class="btn ghost" href="#services">See services and prices</a>
+      </div>
+      <ul class="promises" aria-label="How we groom">
+        <li>One pet at a time</li>
+        <li>Fear-free handling</li>
+        <li>Plant-based shampoos</li>
+      </ul>
+    </div>
+
+    <div class="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title">What will your visit cost?</h2>
+      <p class="quiz-sub">Answer three questions for an instant estimate.</p>
+      <ol class="steps" aria-hidden="true"><li></li><li></li><li></li></ol>
+
+      <form id="quiz" novalidate>
+        <fieldset class="q-step" data-step="0">
+          <legend><span>Step 1 of 3</span>What kind of pet do you have?</legend>
+          <div class="choices">
+            <div class="choice"><input type="radio" name="pet" id="pet-dog" value="dog"><label for="pet-dog"><span class="ico" aria-hidden="true">🐕</span><b>Dog</b><small>Indies, hounds, spitz and every mix</small></label></div>
+            <div class="choice"><input type="radio" name="pet" id="pet-cat" value="cat"><label for="pet-cat"><span class="ico" aria-hidden="true">🐈</span><b>Cat</b><small>Quiet room, cat-only hours</small></label></div>
+            <div class="choice"><input type="radio" name="pet" id="pet-other" value="other"><label for="pet-other"><span class="ico" aria-hidden="true">🐇</span><b>Other</b><small>Rabbits, guinea pigs and more</small></label></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="q-step" data-step="1" hidden>
+          <legend><span>Step 2 of 3</span>How big is your pet?</legend>
+          <div class="choices">
+            <div class="choice"><input type="radio" name="size" id="size-s" value="small"><label for="size-s"><b>Small</b><small>Up to 10 kg</small></label></div>
+            <div class="choice"><input type="radio" name="size" id="size-m" value="medium"><label for="size-m"><b>Medium</b><small>10 to 25 kg</small></label></div>
+            <div class="choice"><input type="radio" name="size" id="size-l" value="large"><label for="size-l"><b>Large</b><small>Over 25 kg</small></label></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="q-step" data-step="2" hidden>
+          <legend><span>Step 3 of 3</span>Which service would you like?</legend>
+          <div class="choices">
+            <div class="choice"><input type="radio" name="service" id="svc-bath" value="bath"><label for="svc-bath"><b>Bath &amp; Brush</b><small>Wash, dry, brush-out</small></label></div>
+            <div class="choice"><input type="radio" name="service" id="svc-groom" value="groom"><label for="svc-groom"><b>Full Groom</b><small>Bath plus haircut and trim</small></label></div>
+            <div class="choice"><input type="radio" name="service" id="svc-spa" value="spa"><label for="svc-spa"><b>Spa Day</b><small>Full groom plus massage</small></label></div>
+          </div>
+        </fieldset>
+
+        <div class="q-step result" data-step="3" hidden aria-live="polite">
+          <div class="estimate">
+            <div class="ring"><div><strong id="est-price">₹0</strong><small>estimate</small></div></div>
+            <p class="summary" id="est-summary"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn" id="est-book">Book this visit</button>
+            <button type="button" class="linkbtn" id="est-restart">Start again</button>
+          </div>
+          <p class="fine">Final price is confirmed at drop-off after a quick coat check. Matted coats may need extra time.</p>
+        </div>
+
+        <div class="q-nav" id="q-nav">
+          <button type="button" class="linkbtn" id="q-back" disabled>Back</button>
+          <button type="button" class="btn" id="q-next" disabled>Next</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section class="band services" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="band-head">
+        <h2 id="services-title">Services and prices</h2>
+        <p>Prices below are for a small pet. Medium pets add 25% and large pets add 50%. Every visit starts with a sniff-and-settle so your pet meets the groomer before any water or clippers.</p>
+      </div>
+      <ul class="menu">
+        <li>
+          <h3>Bath &amp; Brush</h3>
+          <span class="price">₹699</span>
+          <p>A warm-water bath with plant-based shampoo, a low-noise blow-dry and a full brush-out to lift loose undercoat. Good for short coats like Indies and Chippiparais.</p>
+          <span class="meta">About 45 minutes</span>
+        </li>
+        <li>
+          <h3>Full Groom</h3>
+          <span class="price">₹1,299</span>
+          <p>Everything in Bath &amp; Brush, plus a breed-appropriate haircut, hygiene trim, nail clip and ear clean. For double coats like the Indian Spitz.</p>
+          <span class="meta">About 90 minutes</span>
+        </li>
+        <li>
+          <h3>Spa Day</h3>
+          <span class="price">₹1,999</span>
+          <p>Our full groom slowed right down, with a coat mask, paw balm, a gentle massage and quiet rest breaks between steps. Made for nervous or senior pets.</p>
+          <span class="meta">About 2½ hours</span>
+        </li>
+        <li>
+          <h3>Nail &amp; Paw Care</h3>
+          <span class="price">₹399 <small>flat</small></span>
+          <p>Nail trim and file, paw-pad tidy and a moisturising balm for cracked pads after hot pavements. Walk-ins welcome between appointments.</p>
+          <span class="meta">About 20 minutes</span>
+        </li>
+      </ul>
+      <p class="menu-note">Cats are groomed in a separate room during cat-only hours (add ₹200). Rabbits and other small pets get a gentle brush and nail care at 80% of the small-pet price.</p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="band" id="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <div class="band-head">
+        <h2 id="gallery-title">Happy regulars</h2>
+        <p>Native Indian breeds are some of our favourite clients: short-coated hounds, fluffy spitz and the wonderful Indie.</p>
+      </div>
+      <div class="gallery">
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Indian_Pariah_Dog_named_Scratchy.jpg/960px-Indian_Pariah_Dog_named_Scratchy.jpg" alt="An Indian Pariah dog with a golden coat looking up at the camera">
+          <figcaption>Indian Pariah (Indie)</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Indian_Spitz_Dog.jpg/960px-Indian_Spitz_Dog.jpg" alt="A fluffy white Indian Spitz">
+          <figcaption>Indian Spitz</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Rajapalayam_dog_with_kid.jpg/960px-Rajapalayam_dog_with_kid.jpg" alt="A white Rajapalayam dog standing beside a child">
+          <figcaption>Rajapalayam</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Female_Chippiparai_sitting.jpg/960px-Female_Chippiparai_sitting.jpg" alt="A slender Chippiparai hound sitting calmly">
+          <figcaption>Chippiparai</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Kombai_Dog.jpg" alt="A tan Kombai dog with a dark muzzle">
+          <figcaption>Kombai</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/India_Street_Cat.jpg/960px-India_Street_Cat.jpg" alt="An Indian street cat resting">
+          <figcaption>Indian Billi</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Indian_pariah_dog_sleeping.jpg/960px-Indian_pariah_dog_sleeping.jpg" alt="An Indie dog sleeping peacefully">
+          <figcaption>Post-spa nap</figcaption>
+        </figure>
+      </div>
+      <p class="credit">Photos: Wikimedia Commons contributors, shared under Creative Commons licences. Replace with your own salon photos or Instagram posts any time.</p>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="band booking" id="book" aria-labelledby="book-title">
+    <div class="wrap book-grid">
+      <div class="book-aside">
+        <h2 id="book-title">Book a visit</h2>
+        <p>Tell us who's coming and when. We'll call to confirm a time and answer any questions about your pet's coat or temperament.</p>
+        <dl>
+          <dt>Open</dt><dd>Tuesday to Sunday, 9 am to 7 pm</dd>
+          <dt>Cat hours</dt><dd>Tuesday and Friday mornings</dd>
+          <dt>Closed</dt><dd>Mondays</dd>
+        </dl>
+      </div>
+
+      <form class="book" id="book-form" novalidate>
+        <div class="field">
+          <label for="f-pet">Pet name</label>
+          <input id="f-pet" name="pet" autocomplete="off" required aria-describedby="e-pet">
+          <span class="err" id="e-pet" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-owner">Your name</label>
+          <input id="f-owner" name="owner" autocomplete="name" required aria-describedby="e-owner">
+          <span class="err" id="e-owner" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone number</label>
+          <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required aria-describedby="e-phone">
+          <span class="err" id="e-phone" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="f-date">Preferred date</label>
+          <input id="f-date" name="date" type="date" required aria-describedby="e-date">
+          <span class="err" id="e-date" aria-live="polite"></span>
+        </div>
+        <div class="field full">
+          <label for="f-service">Service <span class="opt">(optional)</span></label>
+          <select id="f-service" name="service">
+            <option value="">Not sure yet, help me choose</option>
+            <option value="Bath &amp; Brush">Bath &amp; Brush</option>
+            <option value="Full Groom">Full Groom</option>
+            <option value="Spa Day">Spa Day</option>
+            <option value="Nail &amp; Paw Care">Nail &amp; Paw Care</option>
+          </select>
+        </div>
+        <div class="form-foot">
+          <p>We only use your number to confirm this booking.</p>
+          <button type="submit" class="btn">Request booking</button>
+        </div>
+        <div class="confirm" id="confirm" hidden tabindex="-1" role="status">
+          <h3>Booking requested</h3>
+          <p id="confirm-text"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Mindful Paws. Where grooming meets calm.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- Quiz ---------- */
+  var BASE = {bath:699, groom:1299, spa:1999};
+  var NAMES = {bath:"Bath & Brush", groom:"Full Groom", spa:"Spa Day"};
+  var SIZE = {small:1, medium:1.25, large:1.5};
+  var PET = {dog:"dog", cat:"cat", other:"small pet"};
+  var keys = ["pet","size","service"];
+  var step = 0;
+  var quiz = document.getElementById("quiz");
+  var steps = quiz.querySelectorAll(".q-step");
+  var bars = document.querySelectorAll(".steps li");
+  var next = document.getElementById("q-next");
+  var back = document.getElementById("q-back");
+  var nav = document.getElementById("q-nav");
+  var inr = function(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); };
+
+  function val(k){ var c = quiz.querySelector('input[name="'+k+'"]:checked'); return c ? c.value : null; }
+
+  function price(){
+    var p = BASE[val("service")] * SIZE[val("size")];
+    if (val("pet") === "cat") p += 200;
+    if (val("pet") === "other") p *= 0.8;
+    return Math.round(p / 10) * 10;
+  }
+
+  function render(focus){
+    steps.forEach(function(s,i){ s.hidden = i !== step; });
+    bars.forEach(function(b,i){ b.classList.toggle("done", i < step || (i === step && !!val(keys[i]))); });
+    var res = steps[3];
+    if (step === 3){
+      var sizeLabel = val("size");
+      document.getElementById("est-price").textContent = inr(price());
+      document.getElementById("est-summary").innerHTML =
+        "<b>" + NAMES[val("service")] + "</b> for a <b>" + sizeLabel + " " + PET[val("pet")] + "</b>.";
+      nav.hidden = true;
+      res.classList.remove("show"); void res.offsetWidth; res.classList.add("show");
+      if (focus) document.getElementById("est-book").focus();
+    } else {
+      nav.hidden = false;
+      next.disabled = !val(keys[step]);
+      next.textContent = step === 2 ? "See my estimate" : "Next";
+      back.disabled = step === 0;
+      if (focus){ var f = steps[step].querySelector("input:checked") || steps[step].querySelector("input"); f.focus(); }
+    }
+  }
+
+  quiz.addEventListener("change", function(){
+    next.disabled = !val(keys[step]);
+    bars[step] && bars[step].classList.add("done");
+  });
+  next.addEventListener("click", function(){ if (val(keys[step])){ step++; render(true); } });
+  back.addEventListener("click", function(){ if (step > 0){ step--; render(true); } });
+  quiz.addEventListener("submit", function(e){ e.preventDefault(); });
+  document.getElementById("est-restart").addEventListener("click", function(){ quiz.reset(); step = 0; render(true); });
+  document.getElementById("est-book").addEventListener("click", function(){
+    document.getElementById("f-service").value = NAMES[val("service")];
+    document.getElementById("book").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    setTimeout(function(){ document.getElementById("f-pet").focus({preventScroll:true}); }, 400);
+  });
+  render(false);
+
+  /* ---------- Gallery fallback placeholders ---------- */
+  document.querySelectorAll(".gallery img").forEach(function(img){
+    img.addEventListener("error", function(){
+      var ph = document.createElement("div");
+      ph.className = "ph";
+      ph.innerHTML = '<div><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="11" ry="9" fill="currentColor"/><circle cx="19" cy="27" r="5" fill="currentColor"/><circle cx="27" cy="19" r="5" fill="currentColor"/><circle cx="37" cy="19" r="5" fill="currentColor"/><circle cx="45" cy="27" r="5" fill="currentColor"/></svg>' + img.alt + '</div>';
+      img.replaceWith(ph);
+    });
+  });
+
+  /* ---------- Booking form ---------- */
+  var form = document.getElementById("book-form");
+  var date = document.getElementById("f-date");
+  var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  date.min = d.toISOString().slice(0,10);
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  var rules = {
+    pet: function(v){ return v.trim() ? "" : "Enter your pet's name."; },
+    owner: function(v){ return v.trim().length >= 2 ? "" : "Enter your name so we know who to ask for."; },
+    phone: function(v){
+      var digits = v.replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");
+      return /^[6-9]\d{9}$/.test(digits) ? "" : "Enter a 10-digit mobile number, for example 98765 43210.";
+    },
+    date: function(v){
+      if (!v) return "Choose a preferred date.";
+      if (v < date.min) return "Choose today or a later date.";
+      if (new Date(v + "T00:00").getDay() === 1) return "We're closed on Mondays. Pick another day.";
+      return "";
+    }
+  };
+
+  function check(name){
+    var input = form.elements[name];
+    var msg = rules[name](input.value);
+    var field = input.closest(".field");
+    field.classList.toggle("invalid", !!msg);
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+    document.getElementById("e-" + name).textContent = msg;
+    return !msg;
+  }
+
+  Object.keys(rules).forEach(function(n){
+    form.elements[n].addEventListener("blur", function(){ if (this.value) check(n); });
+    form.elements[n].addEventListener("input", function(){ if (this.closest(".field").classList.contains("invalid")) check(n); });
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var firstBad = null;
+    Object.keys(rules).forEach(function(n){ if (!check(n) && !firstBad) firstBad = form.elements[n]; });
+    if (firstBad){ firstBad.focus(); return; }
+    var pretty = new Date(date.value + "T00:00").toLocaleDateString("en-IN",{weekday:"long", day:"numeric", month:"long"});
+    var svc = form.elements.service.value;
+    var box = document.getElementById("confirm");
+    var t = document.getElementById("confirm-text");
+    t.textContent = "Thanks, " + form.elements.owner.value.trim() + ". We've noted " + form.elements.pet.value.trim() +
+      (svc ? " for " + svc : "") + " on " + pretty + ". We'll call " + form.elements.phone.value.trim() + " to confirm a time.";
+    box.hidden = false;
+    box.focus();
+    form.querySelectorAll("input").forEach(function(i){ i.value = ""; });
+    form.elements.service.value = "";
+  });
+})();
+</script>
+</body>
+</html>
